@@ -9,8 +9,8 @@ If you want to know more about the **Advent of Code challenge** or participate y
 - [x] [Day 1 - 2](#day1)
 - [x] [Day 2 - 1](#day2)
 - [x] [Day 2 - 2](#day2)
-- [ ] Day 3 - 1
-- [ ] Day 3 - 2
+- [x] [Day 3 - 1](#day3)
+- [x] [Day 3 - 2](#day3)
 - [ ] Day 4 - 1
 - [ ] Day 4 - 2
 - [ ] Day 5 - 1
@@ -77,3 +77,42 @@ Once this was clear I only needed to count the occurrences of each waypoint in t
 To reuse the distance/steps calculation from part 1, I just packed the calculation I created into a function to reuse it.
 
 [Solution Day 2](day02/solution.py)
+
+## Day 3 <a id="day3"></a>
+### Task
+1. Analyze your map of all the trees in the area. How many squares does the map contain?
+1. Analyze your map again. Allowing for rotated squares, how many squares does the map contain?
+
+[instruction text](day03/description.txt)
+
+### Solution Part 1
+
+First step was finding all the tree positions on the map. I look for all trees on every line. To get all trees (represented bu '#'). To that end I used `enumerate`.
+
+`tree_positions = [position for position, map_symbol in enumerate(line) if map_symbol == tree]`
+
+`enumerate` goes through the string ( or other iterable object) and returns the item and its index as tuple. So the line above iterates through the string of the line and stores the index (in this context called position as in tree position) out of the tuple (position, map_symbol) when the symbol is '#' (representing) a tree.
+
+From there it was time figure out the squares. Now as per basic geometry a square has for corner/sides that the same length, so I was looking for four trees that were equally far apart, so if two trees were four columns apart in the same row, I knew exactly where to look for the other two: four rows down, in those same columns. My essential idea is to find all possible tree pairs for a a line. Once I had all tree pairings for every line I went through through every pairing to get the distance between the two trees. Know ing that for a proper square I need the same position pairing in the line down the same amount of rows as the positions of the first two trees. If that corresponding pair exists I can add one to the number of squares.
+
+This time I have 2 different files for part 1 and part 2 so I will link them separately.
+
+[Solution Day 3 part 1](day03/solution1.py)
+
+### Solution Part 2
+
+Firstly I will confess that I struggled a little working out the right way to track the rotated squares. But after some experimenting and staring at the examples I finally got my head around it.
+
+[rotated square logic](day03/rotated_square_logic.png)
+
+<img src="day03/rotated_square_logic.png" alt="rotated square logic" width="250" height="250" style="display: block; margin: 20px auto;">
+
+Eventually I figured out that the squares are  now determined by L-shapes which are rotated from point to point by 90 degrees. Like with Part one I first looked where all the trees are and save their position in a `(row, column)` tuple that is added to the list of trees. I wanted to have all trees in on list rather than having a list per line so that we can move around the map easily.
+
+With the list of trees I through all trees in the list the current tree of the loop is the 'base tree' for the square. With that 'base tree' picked we go through all other trees in order and for each tree we calculate the row and column distance between the 'base tree' and the second tree. Those two distances will give me the 'L-shape' that should build a potential square. Using the known L-shape we can when check if there are trees in the corresponding third and fourth tree positions. I also save the trees in the potential square. If all four corners, based on the rotating 'L-shape', have trees. A list with the tuples for all of its trees is save to the squares list. I then realised that I found each square twice. To check if a square was already found I need to be able to check if it is already on the list. To enable that lookup I sort the order of trees in the square with `sort()` and check if that combination trees is already on the squares list before adding it to the list.
+
+At the end I can use `len()` on the list of squares to get the number of squares.
+
+When I ran this on the large map, it took a while. I kept asking the same question for the third and fourth corners: “Is there a tree at this position?” If the position was empty, Python had to go through my whole list of trees to find that out. I tried using a set for those lookups and the script ran a lot quicker. I’d mainly used sets to remove duplicates before, so it was lovely to see what a difference they could make even when my coordinates were already unique.
+
+[Day 3 part 2](day03/solution2.py)
