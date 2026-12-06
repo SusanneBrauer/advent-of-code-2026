@@ -11,8 +11,8 @@ If you want to know more about the **Advent of Code challenge** or participate y
 - [x] [Day 2 - 2](#day2)
 - [x] [Day 3 - 1](#day3)
 - [x] [Day 3 - 2](#day3)
-- [ ] Day 4 - 1
-- [ ] Day 4 - 2
+- [x] [Day 4 - 1](#day4)
+- [x] [Day 4 - 2](#day4)
 - [ ] Day 5 - 1
 - [ ] Day 5 - 2
 - [ ] Day 6 - 1
@@ -97,7 +97,7 @@ From there it was time figure out the squares. Now as per basic geometry a squar
 
 This time I have 2 different files for part 1 and part 2 so I will link them separately.
 
-[Solution Day 3 part 1](day03/solution1.py)
+[Solution Day 3 Part 1](day03/solution1.py)
 
 ### Solution Part 2
 
@@ -105,7 +105,7 @@ Firstly I will confess that I struggled a little working out the right way to tr
 
 [rotated square logic](day03/rotated_square_logic.png)
 
-<img src="day03/rotated_square_logic.png" alt="rotated square logic" width="250" height="250" style="display: block; margin: 20px auto;">
+<img src="day03/rotated_square_logic.png" alt="rotated square logic" width="250" height="250" style="display: block; margin: 40px auto;">
 
 Eventually I figured out that the squares are  now determined by L-shapes which are rotated from point to point by 90 degrees. Like with Part one I first looked where all the trees are and save their position in a `(row, column)` tuple that is added to the list of trees. I wanted to have all trees in on list rather than having a list per line so that we can move around the map easily.
 
@@ -115,4 +115,35 @@ At the end I can use `len()` on the list of squares to get the number of squares
 
 When I ran this on the large map, it took a while. I kept asking the same question for the third and fourth corners: “Is there a tree at this position?” If the position was empty, Python had to go through my whole list of trees to find that out. I tried using a set for those lookups and the script ran a lot quicker. I’d mainly used sets to remove duplicates before, so it was lovely to see what a difference they could make even when my coordinates were already unique.
 
-[Day 3 part 2](day03/solution2.py)
+[Solution Day 3 Part 2](day03/solution2.py)
+
+## Day 4 <a id="day4"></a>
+### Task
+
+1. Figure out the fewest number of instructions required to reprint each barcode in the list. What is the total number of required instructions?
+1. What is the fewest number of instructions required to reprint the single giant barcode?
+
+[instruction text](day04/description.txt)
+
+### Solution Part 1
+As a bit of a theme the first and most important and maybe most fun part was figuring out the logic for todays puzzle. Out of the examples the [description](day04/description.txt) I found the most complex was `o??v???y`. The first as most straight forward rule I can set is that I need at least the same amount of instructions as there are unique character/colours (going forward I will refer to the barcode elements as characters even thought the premisses says they are colours but it is just easier for me to look at them as characters), as an instruction step can only print one unique character at a time.
+
+After that the question is to come up with general way to figure out the minimum number of instructions needed to create a loop to create the barcode regardless of the characters and the order that are required. The principle is to check for to check which index of the barcode is created by which instruction step and to ensure they are either the same character or a question mark (question marks can be any character so they work like a sild card). I started with the smallest needed number, the number of unique character other than `?`as explained earlier, and increased the number of steps until there were no conflicts. The principal is shown in the image below on the `o??v???y`.
+
+<img src="day04/logic_example.png" alt="logic example" height="150" style="display: block; margin: 40px auto;">
+
+Now for how that translates into python. After loading the input form its `csv` and turning it into a list of strings, I initialise the the instruction count at 0. I have to do the same process for all the barcodes on the list so I set up a loop. AS per the logic I worked out I first looked how many unique characters are in it by turning the barcode into a set and removing the `?` before checking how long the set is with `len()`.
+
+With a `if` conditional we can set the number of instruction to add to the total to 1 other wise it will go into the logic loop I worked out on paper. I worked with `while not` here to to keep go through loop lengths until I confirm we found the right one and tell the loop using the `minimum_instruction_found`. I now first map which printing instruction is creating which character index of the barcode with the modulus operator `%` and store that in `print_template`.
+
+Then there is a loop to test if all indices created by one step have either the same character or a `?` in them. For that purpose I use enumerate() to go through the `print_template` and get the indices that belong to that step. I then grab the characters from those indices. To evaluate if the letters are the same I use the set again as a set for the same character will only consist of that one character, therefore I turn the list of characters into a set and make sure to remove the `?` that might be in there before checking if the set is either empty (so all indices hold question marks) or if it has only one element (so the characters on the indices are the same). This is repeated for each instruction step and as soon as one of them has conflicting characters the run through stop and note the instruction steps did not work out with setting `instructions_correct` to `False`. To finish the loop early I set the instruction step to the number of step for the loop. Finally there is just the decision if the minimum number of instruction was found, so the loop for this barcode can end and the script moves on to the next one after adding the instructions number to total, or if it was not found so the loop for this barcode continues with number of instructions increased by one.
+
+[Solution Day 4 Part 1](day04/solution1.py)
+
+### Solution Part 2
+The second part just required some small modification this time. to create the giant barcode I just had to concatenate mmy barcodes into one. This meant I could remove the loop through the list of barcodes everything else works the same so it does nto need to be changed. In hindsight I think I could have removed the total as there really is only on number. (this is captured in `solution2.py`)
+
+After running the script for the large barcode I noticed it took a bit longer to run so I looked into what I could change to make it a bit faster without changing the overall process. I came across slicing as that has the ability to step through an iterative object in consistent steps. Normally it has the format `[start : end : step]` as I wanted it to step through the whole string I left the end blank making it `instruction_step :: instruction_number` (`[start :: step]`). I the also add some time capture to see how long each version ran and on my test runs I had tha original solution running  in 7.25 seconds and the slice version in 5.03 seconds, so the slicing version run 2.22 seconds faster that is 30.62% improvement on the original script. Nice! (this solution is captured in `solution_upgraded.py`)
+
+[Solution Day 4 Part 2 - original](day04/solution2.py)
+[Solution Day4 Part 2 - slicing improvement](day04/solution2_upgarded.py)
