@@ -13,8 +13,8 @@ If you want to know more about the **Advent of Code challenge** or participate y
 - [x] [Day 3 - 2](#day3)
 - [x] [Day 4 - 1](#day4)
 - [x] [Day 4 - 2](#day4)
-- [ ] Day 5 - 1
-- [ ] Day 5 - 2
+- [x] [Day 5 - 1](#day5)
+- [x] [Day 5 - 2](#day5)
 - [ ] Day 6 - 1
 - [ ] Day 6 - 2
 - [ ] Day 7 - 1
@@ -145,5 +145,30 @@ The second part just required some small modification this time. to create the g
 
 After running the script for the large barcode I noticed it took a bit longer to run so I looked into what I could change to make it a bit faster without changing the overall process. I came across slicing as that has the ability to step through an iterative object in consistent steps. Normally it has the format `[start : end : step]` as I wanted it to step through the whole string I left the end blank making it `instruction_step :: instruction_number` (`[start :: step]`). I the also add some time capture to see how long each version ran and on my test runs I had tha original solution running  in 7.25 seconds and the slice version in 5.03 seconds, so the slicing version run 2.22 seconds faster that is 30.62% improvement on the original script. Nice! (this solution is captured in `solution_upgraded.py`)
 
-[Solution Day 4 Part 2 - original](day04/solution2.py)
+[Solution Day 4 Part 2 - original](day04/solution2.py)  
 [Solution Day4 Part 2 - slicing improvement](day04/solution2_upgarded.py)
+
+## Day 5 <a id="day5"></a>
+### Task
+1. For a given set of buttons, what is the sum of every number reachable in at most three button presses?
+1. What is the sum of every number reachable in any number of button presses?
+
+[instruction text](day05/description.txt)
+
+### Solution Part 1
+I started by thinking about what each button actually does to the display. I kept the display value as a string because appending a digit, replacing digits and taking the last digit off are all quite natural that way. When a button needed to do some maths, I converted the value to an integer and changed it back afterwards. I created a function for each button so I could easily reuse them. I started with general functions that could come up with different numbers like appending and multiplying. I could then just reuse the general function with the required number. And to avoid re-writing the same if statements several times I decided to create a function for the button execution with a `match...case` which was super easy using the button functions.
+
+With only three presses to consider, I could try every three-button sequence from 0, executing the required operations and put the results in a set to capture the unique outcomes. What about numbers I could reach in fewer presses? Pressing [bksp] on 0 leaves it at 0, so those were covered too.
+
+[Solution Day 5 Part 1](day05/solution1.py)
+
+### Solution Part 2
+“Any number of button presses” had me staring at this one for a bit. 😄 What made it click was the four-digit limit. There are only 10,000 numbers the screen can show, and if I’ve already tried every button from `9`, getting back to `9` by a different route gives me nothing new to try.
+
+I started at `0` and tried every button. Whenever I found a number that fitted on the display and I hadn’t seen before, I added it to my set and queued it up for its own turn. At this point my queue was a list and I tried loop through it with a `for each in` loop. The principle was meant to work as in the picture below( with a smaller spoiler as to what I had to change).
+
+<img src="day05/queue_loop.png" alt="logic example" height="330" style="display: block; margin: 40px auto;">
+
+This first attempt gave me a sum that was too low. It turned out I was finding numbers and then skipping their turn because I was removing items from the list I was looping through, because the loop kept tracking the indices it went over and so skipped more and more numbers with every run before finishing the loop too soon. This is where I discovered `deque` (a double ended queue) and `popleft()`! This allowed me to take elements of the front of the ques as the script worked through them with the index shifting I had issues with before. This unexpectedly, for me, did not work with my `for` loop from working, as that creates a runtime error as it detects changes to the object it is trying to loop through. it creates issues with tracking through the object but I could change to `while` to loop till the queue is empty. With a while loop, the logic reads pretty much like it does in my head. Still got a number waiting? Grab it and try every button. Queue empty? Then I’m done. 😊
+
+[Solution Day 5 Part 2](day05/solution2.py)
