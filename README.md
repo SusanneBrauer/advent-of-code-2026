@@ -151,7 +151,7 @@ After running the script for the large barcode I noticed it took a bit longer to
 ## Day 5 <a id="day5"></a>
 ### Task
 1. For a given set of buttons, what is the sum of every number reachable in at most three button presses?
-1. What is the sum of every number reachable in any number of button presses?
+1. What is the sum of every number reachable in any number of button presses with a four-digit display?
 
 [instruction text](day05/description.txt)
 
@@ -165,10 +165,12 @@ With only three presses to consider, I could try every three-button sequence fro
 ### Solution Part 2
 “Any number of button presses” had me staring at this one for a bit. 😄 What made it click was the four-digit limit. There are only 10,000 numbers the screen can show, and if I’ve already tried every button from `9`, getting back to `9` by a different route gives me nothing new to try.
 
-I started at `0` and tried every button. Whenever I found a number that fitted on the display and I hadn’t seen before, I added it to my set and queued it up for its own turn. At this point my queue was a list and I tried loop through it with a `for each in` loop. The principle was meant to work as in the picture below( with a smaller spoiler as to what I had to change).
+I started at `0` and tried every button. Whenever I found a number that fitted on the display and I hadn’t seen before, I added it to my set and queued it up for its own turn. At this point my queue was a list and I tried looping through it with `for number in investigation_numbers`. The principle was meant to work as in the picture below( with a smaller spoiler as to what I had to change).
 
 <img src="day05/queue_loop.png" alt="logic example" height="330" style="display: block; margin: 40px auto;">
 
-This first attempt gave me a sum that was too low. It turned out I was finding numbers and then skipping their turn because I was removing items from the list I was looping through, because the loop kept tracking the indices it went over and so skipped more and more numbers with every run before finishing the loop too soon. This is where I discovered `deque` (a double ended queue) and `popleft()`! This allowed me to take elements of the front of the ques as the script worked through them with the index shifting I had issues with before. This unexpectedly, for me, did not work with my `for` loop from working, as that creates a runtime error as it detects changes to the object it is trying to loop through. it creates issues with tracking through the object but I could change to `while` to loop till the queue is empty. With a while loop, the logic reads pretty much like it does in my head. Still got a number waiting? Grab it and try every button. Queue empty? Then I’m done. 😊
+My first attempt gave me a sum that was too low. I was finding numbers and then skipping their turn! Each time I removed the current number from the list, the remaining numbers shifted one place to the left. My `for` loop still moved on to the next index, so it skipped the number that had just moved into its place.
+
+This is where I discovered `deque` (a double-ended queue) and `popleft()`. I could take the next number off the front and add newly discovered numbers at the back. I tried keeping my `for` loop and got a RuntimeError as soon as it tried to move on. Turns out a deque iterator detects when I add or remove items mid-loop. Switching to `while investigation_numbers` made the code read pretty much like it does in my head. Still got a number waiting? Grab it and try every button. Queue empty? Then I’m done. 😊
 
 [Solution Day 5 Part 2](day05/solution2.py)
