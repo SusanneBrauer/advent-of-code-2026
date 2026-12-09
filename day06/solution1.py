@@ -63,7 +63,7 @@ midpoint_light = side[side_length//2]
 pre_midpoint_light = side[(side_length//2) - 1]
 post_midpoint_light = side[(side_length//2) + 1]
 # from mid point of mapped side map line to the other side
-# get connection for midpoint light that are not the pre and post light    
+# get connection for midpoint light that are not the pre and post light
 # follow the mid point line to ensure following the correct orientation to the mid point of that line ((len(side)//2) - 1) steps to the centre
 midpoint_light_connections = light_connections[midpoint_light]
 for connection in midpoint_light_connections:
