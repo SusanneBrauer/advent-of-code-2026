@@ -64,6 +64,7 @@ def calculate_coordinates_to_ref_corner(light_id, ref_corner, second_corner):
 # The light with ID 2 goes at coordinates 29,59.
 # The light with ID 3 goes at coordinates 56,35.
 
+# find the corner combination and adjustment that works for all 3 reference point coordinates and recalculate the coordinates 
 for ref_corner in field_corners:
     for second_corner in field_corners:
         if distances[ref_corner][second_corner] != corner_to_corner_distance:

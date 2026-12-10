@@ -15,8 +15,8 @@ If you want to know more about the **Advent of Code challenge** or participate y
 - [x] [Day 4 - 2](#day4)
 - [x] [Day 5 - 1](#day5)
 - [x] [Day 5 - 2](#day5)
-- [ ] Day 6 - 1
-- [ ] Day 6 - 2
+- [x] [Day 6 - 1](#day6)
+- [x] [Day 6 - 2](#day6)
 - [ ] Day 7 - 1
 - [ ] Day 7 - 2
 - [ ] Day 8 - 1
@@ -174,3 +174,33 @@ My first attempt gave me a sum that was too low. I was finding numbers and then 
 This is where I discovered `deque` (a double-ended queue) and `popleft()`. I could take the next number off the front and add newly discovered numbers at the back. I tried keeping my `for` loop and got a RuntimeError as soon as it tried to move on. Turns out a deque iterator detects when I add or remove items mid-loop. Switching to `while investigation_numbers` made the code read pretty much like it does in my head. Still got a number waiting? Grab it and try every button. Queue empty? Then I’m done. 😊
 
 [Solution Day 5 Part 2](day05/solution2.py)
+
+## Day 6 <a id="day6"></a>
+### Task
+1. Analyze the wire connections of square field of lights described in the instruction manual. What is the ID of the light which is exactly in the middle of the grid?
+1. Align field to set reference points. Once the lighting system is correctly positioned, what are the coordinates of the light with ID 2026?
+
+[instruction text](day06/description.txt)
+
+### Solution Part 1
+The beginning of this solution is the field shape itself: a square. For a square the centre point is equally far apart from the sides.
+
+I approached this a bit like jigsaw puzzle and first sorted all the lights on the field into "categories". Lights with only two connections are corners, lights with three connections are edges and the ones with 4 are somewhere in the inner area. To use the idea based on distance to the side, I decided to construct one side of the square. To achieve that I took some of the corners and one of its connection. I could then check the connection for the light. Out of the 3 connection one was the previous light, one would have to be a centre light and one would be another edge light, to find the next light I could check which of the 2 unused connections were also edge or side lights. I stored all lights for the same side in a list. I did this until the next connection was another corner. 
+
+Once the side was constructed I know the length of the side, which gave me the index for the light that is where the centre line would intersect with the side, the midpoint of that side. The side length also told me the distance (number of lights) between the side and centre point. Next up I had to find the lights leading to the centre until I got to centre one. but with inner lights having 4 connections I had to find a way to make sure I could pick the correct connection to get to the centre. 
+
+So to keep choosing lights in the correct direction, I followed the midline with the two adjacent lines, so the lines could keep ech other parallel and I would always know which connection leads to the centre. The principle is shown in the picture below. It probably was not quite the easiest way to solve this riddle but it was way I thought of first. But when you ask a dimensional engineer a spatial question this was bound to be the way that ends.
+
+<img src="day06/centre_line_construction.png" alt="logic example" height="200" style="display: block; margin: 40px auto;">
+
+[Solution Day 6 Part 1](day06/solution1.py)
+
+### Solution Part 1 BFS-approach
+Since I had a feeling that there was probably an easier way to get this solved, I gave my code to my charming AI assistant asking it if there was an easier or more elegant way to solve this riddle. And It gave me the prompt to check *Breadth-First Search (BFS)*. So I read about graphs and encountered my new friend deque again. I learned that I could use the queue to make my way along all possible connections go from one corner light to all other lights. Still based on the geometry the centre had to be the same distance away from all corners. I calculated the distances from two adjacent corners and found the light whose distance from both corners was equal to the distance between the corners. To make the BFS mechanic reusable I put it into a function.
+
+[Solution Day 6 Part 1 BFS approach](day06/solution1BFS.py)
+
+### Solution Part 2
+For this part I continued with the BFS approach I ultimately learned from part 1. The important part is to understand the connection between the graph distance and the coordinates. This will require the distance of the light to two adjacent corners, using the BFS function I created before. It was also important to understand what rotation meant here. To create the rotation I circled through the 8 possible corner combinations, until I found two adjacent corners that let me aline the 3 given reference points with the same adjustment. That adjustment for X and Y I could ultimately use to adjust the coordinates for the requested light. I could get the graphs for each corner with the BFS function before looping through the corner combinations so I only need to run th BFS once per croner rather than repeatedly.
+
+[Solution Day 6 Part 2](day06/solution2.py)
