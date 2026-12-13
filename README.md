@@ -17,7 +17,7 @@ If you want to know more about the **Advent of Code challenge** or participate y
 - [x] [Day 5 - 2](#day5)
 - [x] [Day 6 - 1](#day6)
 - [x] [Day 6 - 2](#day6)
-- [ ] Day 7 - 1
+- [x] [Day 7 - 1](#day-7)
 - [ ] Day 7 - 2
 - [ ] Day 8 - 1
 - [ ] Day 8 - 2
@@ -204,3 +204,27 @@ Since I had a feeling that there was probably an easier way to get this solved, 
 For this part I continued with the BFS approach I ultimately learned from part 1. The important part is to understand the connection between the graph distance and the coordinates. This will require the distance of the light to two adjacent corners, using the BFS function I created before. It was also important to understand what rotation meant here. To create the rotation I circled through the 8 possible corner combinations, until I found two adjacent corners that let me aline the 3 given reference points with the same adjustment. That adjustment for X and Y I could ultimately use to adjust the coordinates for the requested light. I could get the graphs for each corner with the BFS function before looping through the corner combinations so I only need to run th BFS once per croner rather than repeatedly.
 
 [Solution Day 6 Part 2](day06/solution2.py)
+
+## Day 7 <a id="day7"></a>
+### Task
+1. What are the coordinates of the SHOVEL? (Based on a list of instructions.)
+
+[instruction text](day07/description.txt)
+
+### Solution Part 1
+The solution for this one came to me quite naturally. I started with taking the instructions `txt` and imported and reformated it into a list of strings.
+Now I had a look at the types of instructions and found that there were essentially three different types of instructions that had the same pattern across the same type:
+
+1. a point is AT as set of coordinates (keyword: 'at')
+2. a points is an x and y distance FROM another point (keyword: 'from') 
+3. a points is BETWEEN two points (this was defined as exactly half way between those 2 points) (keyword: 'between')
+
+To easily access specific parts of each instruction I slipt the line into a list strings. and lopped over each line to keep the relevant parts of the instruction and the key word identifying the type of instruction. form there I composed a function for each type of instruction.
+
+With the ground rules established and the information from the description, that not all instruction were related to the `shovel`, I wanted to start from the `shovel` instruction work my way to fill in the unknows as they came up untill I get the shovel position in X/Y coordinates. The principle is shown in the picture below, based on the example.
+
+<img src="day07/logic_loop.png" alt="logic example" height="250" style="display: block; margin: 40px auto;">
+
+To execute this I reached for `deque` to keep looping through unknows I had to resolve. Any instruction that could be resolved had their coordinates add to the `points` list, while anything that can not be resolved is add to the queue. until the ques is empty. Then I could just get the coordinates for the `SHOVEL`.
+
+[Solution Day 7 Part 1](day07/solution1.py)
